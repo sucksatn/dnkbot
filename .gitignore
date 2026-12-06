@@ -1,4 +1,3 @@
-
 # Dependencies
 node_modules/
 
@@ -11,22 +10,20 @@ coverage/
 .env.*
 !.env.example
 
-# Database and user data
-data/*.sqlite
-data/*.sqlite3
-data/*.db
-data/**/*.sqlite
-data/**/*.sqlite3
-data/**/*.db
+# Runtime databases and user data (never commit these)
+data/
+**/*.sqlite
+**/*.sqlite-*
+**/*.sqlite3
+**/*.db
+**/*.db-*
+backups/
+*.bak
 
 # Logs
 logs/
 *.log
 npm-debug.log*
-
-# Backups
-backups/
-*.bak
 
 # OS
 .DS_Store
