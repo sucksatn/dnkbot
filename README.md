@@ -282,3 +282,24 @@ npm start
 ## Важное
 
 Это версия для тестирования на сервере. Перед использованием на основном сервере проверь `npm run typecheck`, регистрацию slash-команд и права бота. Бот не должен получать `Administrator`, если необходимые права можно выдать отдельно.
+
+
+## Разработка, тесты и CI
+
+Для локальной проверки перед отправкой изменений:
+
+```bash
+npm ci
+npm run typecheck
+npm test
+# или обе проверки одной командой:
+npm run check
+```
+
+- Тесты используют встроенный Node.js Test Runner и файл `tests/database.test.mjs`.
+- SQLite создаётся во временной папке операционной системы.
+- Тесты задают фиктивные `DISCORD_TOKEN` и `DISCORD_CLIENT_ID`; к Discord они не подключаются.
+- Рабочая база `data/bot.sqlite` не читается и не изменяется тестами.
+- GitHub Actions запускает typecheck и тесты на Node.js 22 в Ubuntu и Windows для каждого push и Pull Request.
+- Runtime-файлы SQLite, WAL/SHM, `.env` и пользовательские данные не должны коммититься.
+

@@ -4,8 +4,9 @@ import {
   PermissionsBitField,
   type Guild,
   type GuildAuditLogsEntry,
-  type GuildBasedChannel,
-  type GuildMember
+  type GuildChannel,
+  type GuildMember,
+  type TextChannel
 } from 'discord.js';
 import {
   createSecurityCase,
@@ -43,16 +44,24 @@ const recentJoins = new Map<string, Array<{ at: number; member: GuildMember }>>(
 const destructiveActions = new Map<string, number[]>();
 const nukeCooldowns = new Map<string, number>();
 
-function isEligibleTextChannel(channel: GuildBasedChannel): boolean {
+type SecurityChannel = {
+  guild: Guild;
+  id: string;
+  name: string;
+  type: ChannelType;
+};
+
+type ChannelWithOverwrites = SecurityChannel & { permissionOverwrites: unknown };
+
+function isEligibleTextChannel(channel: SecurityChannel): boolean {
   return channel.type === ChannelType.GuildText ||
     channel.type === ChannelType.GuildAnnouncement ||
     channel.type === ChannelType.GuildForum ||
     channel.type === ChannelType.GuildMedia;
 }
 
-function hasOverwriteManager(channel: GuildBasedChannel): boolean {
-  // Thread channels do not expose permissionOverwrites; checking the property
-  // also narrows away channel types that cannot be locked independently.
+function hasOverwriteManager(channel: SecurityChannel): channel is ChannelWithOverwrites {
+  // Threads and directory channels do not expose independent permission overwrites.
   return 'permissionOverwrites' in channel;
 }
 
@@ -64,9 +73,9 @@ function readPermissionState(overwrite: any, permissionName: typeof LOCKDOWN_PER
   return 0;
 }
 
-async function lockTextChannel(guild: Guild, channel: GuildBasedChannel, reason: string): Promise<void> {
+async function lockTextChannel(guild: Guild, channel: SecurityChannel, reason: string): Promise<void> {
   if (!isEligibleTextChannel(channel) || !hasOverwriteManager(channel)) return;
-  const overwriteManager = (channel as any).permissionOverwrites;
+  const overwriteManager = channel.permissionOverwrites as any;
   const everyoneOverwrite = overwriteManager.cache.get(guild.id) ?? null;
   const states: Record<string, number> = {};
   for (const permissionName of LOCKDOWN_PERMISSION_NAMES) {
@@ -187,7 +196,7 @@ export async function reapplyQuarantineProtection(guild: Guild): Promise<void> {
   }
 }
 
-export async function handleSecurityChannelCreate(channel: GuildBasedChannel): Promise<void> {
+export async function handleSecurityChannelCreate(channel: GuildChannel): Promise<void> {
   const settings = getSecuritySettings(channel.guild.id);
   if (channel.id === settings.quarantine_channel_id) return;
 
@@ -237,10 +246,16 @@ export async function setupQuarantine(guild: Guild, selectedRoleId?: string | nu
   if (staffRole && (staffRole.id === guild.id || staffRole.id === role.id || staffRole.managed)) {
     throw new Error('Выбери обычную роль персонала, отличную от роли карантина. / Choose a regular staff role different from the quarantine role.');
   }
-  let quarantineChannel = settings.quarantine_channel_id ? await guild.channels.fetch(settings.quarantine_channel_id).catch(() => null) : null;
+  let quarantineChannel: TextChannel | null = null;
+  if (settings.quarantine_channel_id) {
+    const savedChannel = await guild.channels.fetch(settings.quarantine_channel_id).catch(() => null);
+    if (savedChannel?.type === ChannelType.GuildText) quarantineChannel = savedChannel;
+  }
   let createdChannel = false;
-  if (!quarantineChannel || quarantineChannel.type !== ChannelType.GuildText) {
-    quarantineChannel = guild.channels.cache.find(channel => channel.type === ChannelType.GuildText && channel.name === 'quarantine') ?? null;
+  if (!quarantineChannel) {
+    quarantineChannel = guild.channels.cache.find(
+      (channel): channel is TextChannel => channel.type === ChannelType.GuildText && channel.name === 'quarantine'
+    ) ?? null;
   }
   if (!quarantineChannel) {
     quarantineChannel = await guild.channels.create({
