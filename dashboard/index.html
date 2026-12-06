@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d12">
+  <title>Community Bot — Dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="login-view" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark">CB</div>
+      <p class="eyebrow">COMMUNITY BOT · LOCAL CONTROL</p>
+      <h1 data-i18n="loginTitle">Панель управления</h1>
+      <p class="muted" data-i18n="loginSubtitle">Войди, чтобы управлять настройками своего Discord-сервера.</p>
+      <form id="login-form">
+        <label for="login-password" data-i18n="password">Пароль панели</label>
+        <input id="login-password" type="password" autocomplete="current-password" required maxlength="512" placeholder="••••••••••••">
+        <button class="primary wide" type="submit" data-i18n="loginButton">Войти</button>
+        <p id="login-error" class="form-error" role="alert"></p>
+      </form>
+      <div class="security-note"><span class="dot"></span><span data-i18n="localOnly">Панель доступна только на этом компьютере</span></div>
+    </div>
+  </div>
+
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand-mark small">CB</div>
+        <div><strong>Community Bot</strong><small>CONTROL CENTER</small></div>
+      </div>
+      <div class="server-select-wrap">
+        <label for="guild-select" data-i18n="yourServer">Твой сервер</label>
+        <select id="guild-select"><option value="" data-i18n="loading">Загрузка...</option></select>
+      </div>
+      <nav class="main-nav">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span><span data-i18n="navOverview">Обзор</span></button>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span><span data-i18n="navSettings">Настройки</span></button>
+        <button class="nav-item" data-view="automations"><span class="nav-icon">⌁</span><span data-i18n="navAutomations">Автоматизации</span></button>
+        <button class="nav-item" data-view="embeds"><span class="nav-icon">▣</span><span data-i18n="navEmbeds">Embed-конструктор</span></button>
+        <button class="nav-item" data-view="verification"><span class="nav-icon">✓</span><span data-i18n="navVerification">Верификация</span></button>
+        <button class="nav-item" data-view="roles"><span class="nav-icon">♙</span><span data-i18n="navRoles">Роли и магазин</span></button>
+        <button class="nav-item" data-view="members"><span class="nav-icon">♧</span><span data-i18n="navMembers">Участники</span></button>
+        <button class="nav-item" data-view="security"><span class="nav-icon">⬡</span><span data-i18n="navSecurity">Безопасность</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button id="language-toggle" class="ghost-button">RU / EN</button>
+        <button id="logout-button" class="ghost-button danger-text" data-i18n="logout">Выйти</button>
+        <div class="local-label"><span class="dot"></span><span data-i18n="localStatus">Локальная защищённая сессия</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" data-i18n="workspace">WORKSPACE</p>
+          <h1 id="page-title">Обзор</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="bot-status"><span class="dot"></span><span data-i18n="botOnline">Бот онлайн</span></div>
+          <div class="avatar-mini">CB</div>
+        </div>
+      </header>
+      <div id="toast" class="toast hidden" role="status"></div>
+      <div id="loading-state" class="loading-state"><div class="spinner"></div><span data-i18n="loadingData">Загружаем данные Discord...</span></div>
+      <section id="view-overview" class="page-view hidden"></section>
+      <section id="view-settings" class="page-view hidden"></section>
+      <section id="view-automations" class="page-view hidden"></section>
+      <section id="view-embeds" class="page-view hidden"></section>
+      <section id="view-verification" class="page-view hidden"></section>
+      <section id="view-roles" class="page-view hidden"></section>
+      <section id="view-members" class="page-view hidden"></section>
+      <section id="view-security" class="page-view hidden"></section>
+      <footer class="page-footer"><span>COMMUNITY BOT <span id="panel-version">v1.0.0</span></span><span data-i18n="footerLocal">Локальная панель · данные остаются на твоём ПК</span></footer>
+    </main>
+  </div>
+</body>
+</html>
