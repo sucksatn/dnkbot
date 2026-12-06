@@ -1691,7 +1691,7 @@ export function joinCommunityEvent(guildId: string, id: number, userId: string):
 }
 
 export function leaveCommunityEvent(guildId: string, id: number, userId: string): CommunityEventLeaveResult {
-  return db.transaction(() => {
+  return db.transaction((): CommunityEventLeaveResult => {
     const event = db.prepare('SELECT status, capacity FROM community_events WHERE guild_id = ? AND id = ?').get(guildId, id) as { status: CommunityEventStatus; capacity: number } | undefined;
     if (!event) return { result: 'missing', promotedUserId: null };
     if (event.status !== 'scheduled' && event.status !== 'live') return { result: 'closed', promotedUserId: null };
