@@ -8,7 +8,9 @@
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "deploy:commands": "tsx src/deploy-commands.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test",
+    "check": "npm run typecheck && npm test"
   },
   "dependencies": {
     "better-sqlite3": "^12.4.1",
